@@ -24,7 +24,7 @@ void WaitForMs(uint32_t timespan);
 // Modi die met de drukknoppen geselecteerd kunnen worden.
 #define MODUS_1_OBJECTTEMPERATUUR	1
 #define MODUS_2_AMBIENTTEMPERATUUR	2
-#define MODUS_3							3
+#define MODUS_3_MINMAX				3
 #define MODUS_4							4
 
 // Variabelen aanmaken. 
@@ -33,6 +33,12 @@ static uint8_t count = 0, data = 0;
 static volatile uint32_t ticks = 0;
 static char text[101];
 static uint8_t huidigeModus = MODUS_1_OBJECTTEMPERATUUR;
+static uint8_t vorigeModus = 0; // 0 komt met geen enkele MODUS_x overeen, dus de allereerste lus wist ook het scherm.
+// Bijgehouden minimum en maximum van de objecttemperatuur (in honderdsten van een graad).
+// Sentinelwaarden ver buiten het meetbereik van de sensor (-7000...+38200), zodat de
+// eerste geldige meting deze meteen overschrijft.
+static int32_t minObjTempX100 = 999999;
+static int32_t maxObjTempX100 = -999999;
 
 // Entry point.
 int main(void)
@@ -82,11 +88,19 @@ else if(SW2Active())
 }
 else if(SW3Active())
 {
-	huidigeModus = MODUS_3;
+	huidigeModus = MODUS_3_MINMAX;
 }
 else if(SW4Active())
 {
 	huidigeModus = MODUS_4;
+}
+
+// Bij een effectieve moduswissel het volledige scherm wissen, zodat er geen
+// restanten van de vorige modus (op pagina's die de nieuwe modus niet gebruikt) blijven staan.
+if(huidigeModus != vorigeModus)
+{
+	OLED_FillScreen(0);
+	vorigeModus = huidigeModus;
 }
 
 // Juiste modus uitvoeren.
@@ -137,9 +151,38 @@ switch(huidigeModus)
 		}
 		break;
 	}
-	case MODUS_3:
+	case MODUS_3_MINMAX:
 	{
-		// TODO: nog geen functionaliteit voorzien.
+		// --- Modus 3: minimum en maximum van de objecttemperatuur ---
+		bool sensorFout = false;
+		int32_t tempX100 = MLX90614_ReadObjectTempCx100(&sensorFout);
+		
+		// Enkel bijwerken bij een geldige meting.
+		if(!sensorFout)
+		{
+			if(tempX100 < minObjTempX100)
+				minObjTempX100 = tempX100;
+			if(tempX100 > maxObjTempX100)
+				maxObjTempX100 = tempX100;
+		}
+		
+		OLED_StringToPage("Modus 3: Min/Max", 1, true);
+		if(sensorFout)
+		{
+			OLED_StringToPage("Sensorfout!", 4, true);
+		}
+		else
+		{
+			bool negMin = (minObjTempX100 < 0);
+			int32_t absMin = negMin ? -minObjTempX100 : minObjTempX100;
+			sprintf(text, "Min: %s%d.%02d C", negMin ? "-" : "", (int)(absMin / 100), (int)(absMin % 100));
+			OLED_StringToPage(text, 3, true);
+			
+			bool negMax = (maxObjTempX100 < 0);
+			int32_t absMax = negMax ? -maxObjTempX100 : maxObjTempX100;
+			sprintf(text, "Max: %s%d.%02d C", negMax ? "-" : "", (int)(absMax / 100), (int)(absMax % 100));
+			OLED_StringToPage(text, 5, true);
+		}
 		break;
 	}
 	case MODUS_4:
