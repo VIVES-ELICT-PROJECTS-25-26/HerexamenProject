@@ -25,7 +25,7 @@ void WaitForMs(uint32_t timespan);
 #define MODUS_1_OBJECTTEMPERATUUR	1
 #define MODUS_2_AMBIENTTEMPERATUUR	2
 #define MODUS_3_MINMAX				3
-#define MODUS_4							4
+#define MODUS_4_VERSCHIL			4
 
 // Variabelen aanmaken. 
 // OPM: het keyword 'static', zorgt ervoor dat de variabele enkel binnen dit bestand gebruikt kan worden.
@@ -78,6 +78,9 @@ OLED_FillScreen(0);
 while (1)
 {
 // Drukknoppen pollen om van modus te wisselen.
+// Bij elke lus wordt gecontroleerd of een knop is ingedrukt; zo ja, dan wordt de
+// bijhorende modus geselecteerd. Is geen enkele knop ingedrukt, dan blijft de
+// huidige modus behouden (geen reset naar modus 1).
 if(SW1Active())
 {
 	huidigeModus = MODUS_1_OBJECTTEMPERATUUR;
@@ -92,7 +95,7 @@ else if(SW3Active())
 }
 else if(SW4Active())
 {
-	huidigeModus = MODUS_4;
+	huidigeModus = MODUS_4_VERSCHIL;
 }
 
 // Bij een effectieve moduswissel het volledige scherm wissen, zodat er geen
@@ -105,7 +108,7 @@ if(huidigeModus != vorigeModus)
 
 // Juiste modus uitvoeren.
 // Kleine pauze om de I2C-bus even rust te geven tussen de laatste OLED-schrijfactie
-// en de volgende MLX90614-leesactie (zie ook datasheet MLX90614 ??4.1.4.3.13).
+// en de volgende MLX90614-leesactie (zie ook datasheet MLX90614 §4.1.4.3.13).
 WaitForMs(5);
 switch(huidigeModus)
 {
@@ -114,6 +117,8 @@ switch(huidigeModus)
 		// --- Modus 1: objecttemperatuur weergeven (SMBus, geen PWM) ---
 		bool sensorFout = false;
 		int32_t tempX100 = MLX90614_ReadObjectTempCx100(&sensorFout);
+		// Absolute waarde nemen en opsplitsen in gehele graden en honderdsten,
+		// zodat de temperatuur zonder floating point (sprintf %d) weergegeven kan worden.
 		bool negatief = (tempX100 < 0);
 		int32_t absTemp = negatief ? -tempX100 : tempX100;
 		int32_t heleGraden = absTemp / 100;
@@ -135,6 +140,7 @@ switch(huidigeModus)
 		// --- Modus 2: omgevingstemperatuur (ambient) weergeven (SMBus, geen PWM) ---
 		bool sensorFout = false;
 		int32_t tempX100 = MLX90614_ReadAmbientTempCx100(&sensorFout);
+		// Zelfde omzetting als in Modus 1: opsplitsen in gehele graden en honderdsten.
 		bool negatief = (tempX100 < 0);
 		int32_t absTemp = negatief ? -tempX100 : tempX100;
 		int32_t heleGraden = absTemp / 100;
@@ -173,11 +179,13 @@ switch(huidigeModus)
 		}
 		else
 		{
+			// Min-waarde opsplitsen in gehele graden en honderdsten voor weergave.
 			bool negMin = (minObjTempX100 < 0);
 			int32_t absMin = negMin ? -minObjTempX100 : minObjTempX100;
 			sprintf(text, "Min: %s%d.%02d C", negMin ? "-" : "", (int)(absMin / 100), (int)(absMin % 100));
 			OLED_StringToPage(text, 3, true);
 			
+			// Idem voor de max-waarde.
 			bool negMax = (maxObjTempX100 < 0);
 			int32_t absMax = negMax ? -maxObjTempX100 : maxObjTempX100;
 			sprintf(text, "Max: %s%d.%02d C", negMax ? "-" : "", (int)(absMax / 100), (int)(absMax % 100));
@@ -185,13 +193,35 @@ switch(huidigeModus)
 		}
 		break;
 	}
-	case MODUS_4:
+	case MODUS_4_VERSCHIL:
 	{
-		// TODO: nog geen functionaliteit voorzien.
+		// --- Modus 4: verschil tussen object- en omgevingstemperatuur ---
+		bool objectFout = false, ambientFout = false;
+		int32_t objectX100 = MLX90614_ReadObjectTempCx100(&objectFout);
+		int32_t ambientX100 = MLX90614_ReadAmbientTempCx100(&ambientFout);
+		
+		OLED_StringToPage("Modus 4: Verschil", 1, true);
+		if(objectFout || ambientFout)
+		{
+			OLED_StringToPage("Sensorfout!", 4, true);
+		}
+		else
+		{
+			// Verschil = objecttemperatuur - omgevingstemperatuur.
+			// Positief betekent dat het object warmer is dan de omgeving, negatief kouder.
+			int32_t verschilX100 = objectX100 - ambientX100;
+			bool negatief = (verschilX100 < 0);
+			int32_t absVerschil = negatief ? -verschilX100 : verschilX100;
+			sprintf(text, "Verschil: %s%d.%02d C", negatief ? "-" : "", (int)(absVerschil / 100), (int)(absVerschil % 100));
+			OLED_StringToPage(text, 4, true);
+		}
 		break;
 	}
 	default:
 	{
+		// Kan normaal niet voorkomen (huidigeModus is altijd één van de MODUS_x waarden), maar
+		// wordt voorzien voor het geval de compiler een waarschuwing geeft over een ontbrekend
+		// default-geval.
 		break;
 	}
 }

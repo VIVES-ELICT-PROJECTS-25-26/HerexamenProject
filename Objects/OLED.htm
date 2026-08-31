@@ -3,9 +3,9 @@
 <title>Static Call Graph - [.\Objects\OLED.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image .\Objects\OLED.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 6240002: Last Updated: Mon Aug 31 19:08:40 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 6240002: Last Updated: Mon Aug 31 19:12:45 2026
 <BR><P>
-<H3>Maximum Stack Usage =        452 bytes + Unknown(Functions without stacksize, Cycles, Untraceable Function Pointers)</H3><H3>
+<H3>Maximum Stack Usage =        508 bytes + Unknown(Functions without stacksize, Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
 __rt_entry_main &rArr; main &rArr; OLED_Init &rArr; OLED_FillScreen &rArr; OLED_FillPage &rArr; OLED_SetColumnStartAddress &rArr; I2C1WriteArray
 <P>
@@ -434,7 +434,7 @@ Global Symbols
 <P><STRONG><a name="[d1]"></a>__rt_entry_postsh_1</STRONG> (Thumb, 0 bytes, Stack size unknown bytes, __rtentry2.o(.ARM.Collect$$rtentry$$00000009))
 
 <P><STRONG><a name="[5e]"></a>__rt_entry_main</STRONG> (Thumb, 0 bytes, Stack size unknown bytes, __rtentry2.o(.ARM.Collect$$rtentry$$0000000D))
-<BR><BR>[Stack]<UL><LI>Max Depth = 452 + Unknown Stack Size
+<BR><BR>[Stack]<UL><LI>Max Depth = 508 + Unknown Stack Size
 <LI>Call Chain = __rt_entry_main &rArr; main &rArr; OLED_Init &rArr; OLED_FillScreen &rArr; OLED_FillPage &rArr; OLED_SetColumnStartAddress &rArr; I2C1WriteArray
 </UL>
 <BR>[Calls]<UL><LI><a href="#[60]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;exit
@@ -1231,8 +1231,8 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[5f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
 </UL>
 
-<P><STRONG><a name="[5f]"></a>main</STRONG> (Thumb, 916 bytes, Stack size 184 bytes, main.o(.text.main))
-<BR><BR>[Stack]<UL><LI>Max Depth = 452 + Unknown Stack Size
+<P><STRONG><a name="[5f]"></a>main</STRONG> (Thumb, 1104 bytes, Stack size 240 bytes, main.o(.text.main))
+<BR><BR>[Stack]<UL><LI>Max Depth = 508 + Unknown Stack Size
 <LI>Call Chain = main &rArr; OLED_Init &rArr; OLED_FillScreen &rArr; OLED_FillPage &rArr; OLED_SetColumnStartAddress &rArr; I2C1WriteArray
 </UL>
 <BR>[Calls]<UL><LI><a href="#[7d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
