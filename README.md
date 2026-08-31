@@ -21,7 +21,7 @@ Via het Nucleo Extension Shield kunnen vier verschillende modi worden geselectee
 ## 2. Aansluitschema
 Hieronder vind je het visuele aansluitschema van de hardware-opstelling. Zowel het OLED-scherm als de MLX90614 sensor communiceren via de I2C1-bus.
 
-![Aansluitschema](Aansluitschema.png) 
+![Aansluitschema](images_README/Aansluitschema.png) 
 
 ---
 
@@ -43,17 +43,17 @@ Onderstaande tabel geeft het overzicht van de gebruikte pinnen op de STM32F091RC
 
 ---
 
-## 4. Blockschema
-Hieronder vind je het visuele blockschema wat de verhouding tussen de sensor, scherm en microcontroller aantoont.
+## 4. Blokschema
+Hieronder vind je het visuele blokschema wat de verhouding tussen de sensor, scherm en microcontroller aantoont.
 
-![Blockschema](Blockschema.png)
+![Blokschema](images_README/Blokschema.png)
 
 ---
 
 ## 5. Flowchart
 Hieronder vind je het visuele flowchart wat de logische stappen van de code aantoont.
 
-![Flowchart](Flowchart.png)
+![Flowchart](images_README/Flowchart.png)
 
 ---
 
