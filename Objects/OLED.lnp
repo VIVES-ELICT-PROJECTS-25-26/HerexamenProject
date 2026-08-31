@@ -1,0 +1,15 @@
+--cpu Cortex-M0
+".\objects\ad.o"
+".\objects\buttons.o"
+".\objects\i2c1.o"
+".\objects\leds.o"
+".\objects\main.o"
+".\objects\usart2.o"
+".\objects\oled.o"
+".\objects\mlx90614.o"
+".\objects\startup_stm32f091xc.o"
+".\objects\system_stm32f0xx.o"
+--strict --scatter ".\Objects\OLED.sct"
+--summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
+--info sizes --info totals --info unused --info veneers
+--list ".\Listings\OLED.map" -o .\Objects\OLED.axf
