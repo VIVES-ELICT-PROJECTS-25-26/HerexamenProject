@@ -23,7 +23,7 @@ void WaitForMs(uint32_t timespan);
 
 // Modi die met de drukknoppen geselecteerd kunnen worden.
 #define MODUS_1_OBJECTTEMPERATUUR	1
-#define MODUS_2							2
+#define MODUS_2_AMBIENTTEMPERATUUR	2
 #define MODUS_3							3
 #define MODUS_4							4
 
@@ -78,7 +78,7 @@ if(SW1Active())
 }
 else if(SW2Active())
 {
-	huidigeModus = MODUS_2;
+	huidigeModus = MODUS_2_AMBIENTTEMPERATUUR;
 }
 else if(SW3Active())
 {
@@ -90,8 +90,9 @@ else if(SW4Active())
 }
 
 // Juiste modus uitvoeren.
-sprintf(text, "Modus: %d\r\n", huidigeModus);
-StringToUsart2(text);
+// Kleine pauze om de I2C-bus even rust te geven tussen de laatste OLED-schrijfactie
+// en de volgende MLX90614-leesactie (zie ook datasheet MLX90614 ??4.1.4.3.13).
+WaitForMs(5);
 switch(huidigeModus)
 {
 	case MODUS_1_OBJECTTEMPERATUUR:
@@ -115,9 +116,25 @@ switch(huidigeModus)
 		}
 		break;
 	}
-	case MODUS_2:
+	case MODUS_2_AMBIENTTEMPERATUUR:
 	{
-		// TODO: nog geen functionaliteit voorzien.
+		// --- Modus 2: omgevingstemperatuur (ambient) weergeven (SMBus, geen PWM) ---
+		bool sensorFout = false;
+		int32_t tempX100 = MLX90614_ReadAmbientTempCx100(&sensorFout);
+		bool negatief = (tempX100 < 0);
+		int32_t absTemp = negatief ? -tempX100 : tempX100;
+		int32_t heleGraden = absTemp / 100;
+		int32_t honderdsten = absTemp % 100;
+		OLED_StringToPage("Modus 2: Ambient", 1, true);
+		if(sensorFout)
+		{
+			OLED_StringToPage("Sensorfout!", 4, true);
+		}
+		else
+		{
+			sprintf(text, "Temp: %s%d.%02d C", negatief ? "-" : "", (int)heleGraden, (int)honderdsten);
+			OLED_StringToPage(text, 4, true);
+		}
 		break;
 	}
 	case MODUS_3:
