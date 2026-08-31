@@ -69,7 +69,7 @@ OLED_FillScreen(0);
 // Welkom...
 OLED_StringToPage("VIVES - Kortrijk", 1, false);
 OLED_StringToPage("Elektronica - ICT", 3, false);
-WaitForMs(6000);
+WaitForMs(2000);
 
 // Scherm wissen.
 OLED_FillScreen(0);
@@ -108,7 +108,7 @@ if(huidigeModus != vorigeModus)
 
 // Juiste modus uitvoeren.
 // Kleine pauze om de I2C-bus even rust te geven tussen de laatste OLED-schrijfactie
-// en de volgende MLX90614-leesactie (zie ook datasheet MLX90614 §4.1.4.3.13).
+// en de volgende MLX90614-leesactie (zie ook datasheet MLX90614 sectie 4.1.4.3.13).
 WaitForMs(5);
 switch(huidigeModus)
 {
